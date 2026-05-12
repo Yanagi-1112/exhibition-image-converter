@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>展示会画像変換器</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Exhibition Image Converter</p>
+          <h1>展示会画像変換器</h1>
+        </div>
+        <div class="status-pill" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="readyLabel">準備完了</span>
+        </div>
+      </header>
+
+      <form id="convertForm" class="converter" action="/api/convert" method="post" enctype="multipart/form-data">
+        <section class="panel upload-panel" aria-labelledby="uploadTitle">
+          <div class="section-heading">
+            <span class="step-number">1</span>
+            <div>
+              <h2 id="uploadTitle">画像を選択</h2>
+              <p>複数ファイルをまとめて選べます</p>
+            </div>
+          </div>
+
+          <label class="drop-zone" id="dropZone" for="imageInput">
+            <input id="imageInput" name="images" type="file" accept=".jpg,.jpeg,.png,.webp" multiple required>
+            <span class="upload-icon" aria-hidden="true">+</span>
+            <span class="drop-title">画像ファイルを選択</span>
+            <span class="drop-note">JPG / PNG / WebP</span>
+          </label>
+
+          <div class="file-summary">
+            <span id="fileCount">未選択</span>
+            <button class="text-button" id="clearFiles" type="button" disabled>解除</button>
+          </div>
+          <ul class="file-list" id="fileList" aria-live="polite"></ul>
+        </section>
+
+        <section class="panel preset-panel" aria-labelledby="presetTitle">
+          <div class="section-heading">
+            <span class="step-number">2</span>
+            <div>
+              <h2 id="presetTitle">変換パターン</h2>
+              <p>用途に合わせて必要なものにチェック</p>
+            </div>
+          </div>
+
+          <div class="preset-groups" id="presetGrid">
+            {% for category, presets in preset_groups %}
+            <div class="preset-group">
+              <h3>{{ category }}</h3>
+              <div class="preset-grid">
+                {% for preset in presets %}
+                <label class="check-card">
+                  <input type="checkbox" name="presets" value="{{ preset.id }}" data-fit="{{ preset.fit }}" data-category="{{ preset.category }}" {% if preset.recommended %}checked{% endif %}>
+                  <span>
+                    <strong>{{ preset.label }}</strong>
+                    <small>{{ preset.size_label }} / {{ preset.description }}</small>
+                  </span>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="panel settings-panel" aria-labelledby="settingsTitle">
+          <div class="section-heading">
+            <span class="step-number">3</span>
+            <div>
+              <h2 id="settingsTitle">出力設定</h2>
+              <p>形式と画質を選べます</p>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>出力形式</span>
+              <select id="formatSelect" name="format">
+                <option value="jpeg" selected>JPG</option>
+                <option value="png">PNG</option>
+                <option value="webp">WebP</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>品質</span>
+              <div class="range-row">
+                <input id="qualityInput" name="quality" type="range" min="60" max="100" step="1" value="88">
+                <output id="qualityValue" for="qualityInput">88</output>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <section class="action-bar" aria-label="変換操作">
+          <div class="action-copy">
+            <strong id="selectionSummary">画像とプリセットを選択してください</strong>
+            <span id="estimateSummary">変換後はZIPでダウンロードできます</span>
+          </div>
+          <button class="primary-button" id="convertButton" type="submit" disabled>
+            <span class="button-text">変換する</span>
+            <span class="button-spinner" aria-hidden="true"></span>
+          </button>
+        </section>
+      </form>
+
+      <section class="message-panel" id="messagePanel" aria-live="polite" hidden></section>
+
+      <section class="result-panel" id="resultPanel" aria-live="polite" hidden>
+        <div>
+          <h2 id="resultTitle">変換が完了しました</h2>
+          <p id="resultMessage">ZIPファイルをダウンロードできます。</p>
+        </div>
+        <a class="download-button" id="downloadLink" href="#" download>ZIPをダウンロード</a>
+      </section>
+    </main>
+  </body>
+</html>
